@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro — Reunión de Varones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#14171c;
+    --panel:#1e232b;
+    --panel-2:#262c36;
+    --line:#333b47;
+    --text:#ede8df;
+    --text-dim:#9aa3af;
+    --amber:#d9a441;
+    --amber-dim:#8a692c;
+    --danger:#c0563f;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    padding:32px 18px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;
+    margin-bottom:26px;
+  }
+  h1{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:42px;
+    letter-spacing:1px;
+    margin:0;
+    color:var(--amber);
+    line-height:1;
+  }
+  header p{margin:4px 0 0;color:var(--text-dim);font-size:13px;letter-spacing:.5px;text-transform:uppercase;}
+
+  .counter{
+    font-family:'JetBrains Mono',monospace;
+    text-align:right;
+  }
+  .counter .num{font-size:34px;font-weight:600;color:var(--text);}
+  .counter .lbl{display:block;font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-bottom:24px;
+  }
+  .card h2{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:20px;
+    letter-spacing:.5px;
+    margin:0 0 16px;
+    color:var(--text-dim);
+  }
+  form{display:grid;gap:14px;}
+  label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;}
+  input, select{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:11px 12px;
+    border-radius:8px;
+    font-size:15px;
+    font-family:inherit;
+  }
+  input:focus, select:focus{outline:2px solid var(--amber);outline-offset:1px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+
+  button{
+    font-family:inherit;
+    font-weight:600;
+    font-size:14px;
+    border:none;
+    border-radius:8px;
+    padding:12px 18px;
+    cursor:pointer;
+    transition:filter .15s ease;
+  }
+  button:hover{filter:brightness(1.1);}
+  button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .btn-primary{background:var(--amber);color:#1a1408;}
+  .btn-secondary{background:var(--panel-2);color:var(--text);border:1px solid var(--line);}
+  .btn-danger{background:transparent;color:var(--danger);border:1px solid var(--danger);padding:6px 10px;font-size:12px;}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:14px;}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    color:var(--text-dim);
+    border-bottom:1px solid var(--line);
+    padding:8px 6px;
+  }
+  tbody td{
+    padding:10px 6px;
+    border-bottom:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  .tag{
+    display:inline-block;
+    background:var(--panel-2);
+    border:1px solid var(--amber-dim);
+    color:var(--amber);
+    padding:2px 8px;
+    border-radius:20px;
+    font-size:11px;
+    font-family:'Inter',sans-serif;
+    text-transform:capitalize;
+  }
+  .empty{color:var(--text-dim);text-align:center;padding:30px 0;font-size:13px;}
+  .status{font-size:12px;color:var(--text-dim);min-height:16px;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>REGISTRO · VARONES</h1>
+      <p>Reunión de hombres</p>
+    </div>
+    <div class="counter">
+      <span class="num" id="count">0</span>
+      <span class="lbl">Registrados</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>Nuevo registro</h2>
+    <form id="form">
+      <div>
+        <label for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" required autocomplete="off">
+      </div>
+      <div class="row2">
+        <div>
+          <label for="telefono">Teléfono</label>
+          <input type="tel" id="telefono" placeholder="55 1234 5678" required autocomplete="off">
+        </div>
+        <div>
+          <label for="ministerio">Ministerio</label>
+          <select id="ministerio" required>
+            <option value="" disabled selected>Selecciona…</option>
+            <option value="Ninguno / Asistente">Ninguno / Asistente</option>
+            <option value="Niños">Niños</option>
+            <option value="Alabanza">Alabanza</option>
+            <option value="Consolidación">Consolidación</option>
+            <option value="Audio y Video">Audio y Video</option>
+            <option value="Evangelismo">Evangelismo</option>
+            <option value="Cafetería">Cafetería</option>
+            <option value="Seguridad">Seguridad</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary">Agregar registro</button>
+      <div class="status" id="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="actions">
+      <h2 style="margin:0;">Lista de registrados</h2>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-secondary" id="exportBtn">Exportar a Excel</button>
+      </div>
+    </div>
+    <div id="tableWrap">
+      <div class="empty">Aún no hay registros.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'registro-varones:entradas';
+let entradas = [];
+
+async function cargar(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    entradas = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    entradas = [];
+  }
+  render();
+}
+
+async function guardar(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(entradas), true);
+  }catch(e){
+    setStatus('No se pudo guardar. Intenta de nuevo.', true);
+  }
+}
+
+function setStatus(msg, isError){
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.style.color = isError ? 'var(--danger)' : 'var(--text-dim)';
+  if(msg) setTimeout(()=>{ el.textContent=''; }, 2500);
+}
+
+function render(){
+  document.getElementById('count').textContent = entradas.length;
+  const wrap = document.getElementById('tableWrap');
+  if(entradas.length === 0){
+    wrap.innerHTML = '<div class="empty">Aún no hay registros.</div>';
+    return;
+  }
+  let rows = entradas.map((e, i) => `
+    <tr>
+      <td>${escapeHtml(e.nombre)}</td>
+      <td>${escapeHtml(e.telefono)}</td>
+      <td><span class="tag">${escapeHtml(e.ministerio)}</span></td>
+      <td><button class="btn-danger" data-idx="${i}">Eliminar</button></td>
+    </tr>
+  `).join('');
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr><th>Nombre</th><th>Teléfono</th><th>Ministerio</th><th></th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+  wrap.querySelectorAll('.btn-danger').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const idx = parseInt(btn.getAttribute('data-idx'));
+      entradas.splice(idx,1);
+      render();
+      await guardar();
+    });
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+document.getElementById('form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const nombre = document.getElementById('nombre').value.trim();
+  const telefono = document.getElementById('telefono').value.trim();
+  const ministerio = document.getElementById('ministerio').value;
+  if(!nombre || !telefono || !ministerio){
+    setStatus('Completa todos los campos.', true);
+    return;
+  }
+  entradas.push({ nombre, telefono, ministerio, fecha: new Date().toISOString() });
+  render();
+  await guardar();
+  setStatus('Registro agregado.');
+  e.target.reset();
+  document.getElementById('nombre').focus();
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  if(entradas.length === 0){
+    setStatus('No hay registros para exportar.', true);
+    return;
+  }
+  const data = entradas.map(e => ({
+    'Nombre': e.nombre,
+    'Teléfono': e.telefono,
+    'Ministerio': e.ministerio
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [{wch:28},{wch:16},{wch:20}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Registro');
+  const fecha = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `registro_varones_${fecha}.xlsx`);
+});
+
+cargar();
+</script>
+</body>
+</html>
